@@ -1,0 +1,28 @@
+# Lets "Deploy to Render" set up Redtape in a few clicks. Jobs and files are kept
+# on a small disk, which needs one of Render's paid plans. After it starts, set
+# REDTAPE_PUBLIC_URL to the address Render gives you, for the calendar link.
+services:
+  - type: web
+    name: redtape
+    runtime: node
+    plan: starter
+    buildCommand: echo "Nothing to build"
+    startCommand: node server.mjs
+    healthCheckPath: /health
+    disk:
+      name: redtape-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: REDTAPE_PASSWORD
+        generateValue: true
+      - key: REDTAPE_SECRET
+        generateValue: true
+      - key: REDTAPE_DATA_DIR
+        value: /var/data
+      - key: REDTAPE_TRUST_PROXY
+        value: "1"
+      - key: REDTAPE_PUBLIC_URL
+        sync: false

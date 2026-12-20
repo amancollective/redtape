@@ -1,0 +1,25 @@
+@font-face { font-family: 'Schibsted Grotesk'; src: url('../fonts/schibsted-grotesk.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('../fonts/jetbrains-mono-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+:root { --bg: #F2F9FC; --bg2: #E6F3F8; --card: #FFFFFF; --line: #D5E8F0; --line2: #B9D7E4; --ink: #052F3F; --body: #33566A; --mute: #5A7787; --acc: #0A6E92; --acc-t: #0A5C7A; --red: #B42318; --red-bg: #FEF3F2; --amber: #8A5A00; --amber-bg: #FFF6DB; --green: #1F7A4D; --green-bg: #E9F7EF; --blue-bg: #E3F2F9; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15.5px/1.5 'Schibsted Grotesk', system-ui, sans-serif; }
+h1, h2, h3 { margin: 0 0 8px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
+h1 { font-size: 26px; } h2 { font-size: 20px; } h3 { font-size: 16px; }
+p { margin: 0 0 10px; }
+a { color: var(--acc-t); text-underline-offset: 3px; }
+code, .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .88em; }
+.btn { font: inherit; font-weight: 650; color: var(--ink); background: var(--card); border: 1px solid var(--line2); border-radius: 8px; padding: 7px 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--acc); border-color: var(--acc); color: #fff; }
+.btn.primary:hover { background: var(--acc-t); }
+.btn.small { padding: 3px 10px; font-size: 14px; }
+.btn.danger { color: var(--red); }
+.btn:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+input, select, textarea { font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--line2); border-radius: 8px; padding: 7px 10px; width: 100%; }
+input[type=checkbox], input[type=radio] { width: auto; }
+input:focus, select:focus, textarea:focus { border-color: var(--acc); outline: none; box-shadow: 0 0 0 3px rgba(10,110,146,.2); }
+label { display: grid; gap: 4px; font-weight: 650; font-size: 14px; }
+.hint { font-weight: 400; color: var(--mute); font-size: 13.5px; }
+.error { color: var(--red); }

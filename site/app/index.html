@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<title>Redtape</title>
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="demo-bar" id="demo-bar" hidden>Demo with made-up jobs. Changes stay in this browser tab. <a href="../">About Redtape</a></div>
+
+<section id="login" class="login" hidden>
+  <img src="../logo.svg" alt="Redtape" width="150" height="44">
+  <form id="login-form">
+    <label>Team password <input type="password" id="login-password" autocomplete="current-password" required></label>
+    <button class="btn primary" type="submit">Sign in</button>
+    <p class="error" id="login-error" role="alert"></p>
+  </form>
+</section>
+
+<div id="shell" hidden>
+<header class="top">
+  <a class="brand" href="#board"><img src="../logo.svg" alt="Redtape" width="122" height="36"></a>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#board" data-view="board">Board</a>
+    <a href="#week" data-view="week">Week</a>
+    <a href="#report" data-view="report">Report</a>
+    <a href="#cities" data-view="cities">Cities</a>
+    <a href="#settings" data-view="settings">Settings</a>
+  </nav>
+  <button class="btn primary" id="new-job" type="button">New job</button>
+</header>
+
+<main>
+  <!-- Board -->
+  <section id="view-board" class="view">
+    <div class="board-head">
+      <h1 id="board-title">Open jobs</h1>
+      <p class="today" id="today-line"></p>
+    </div>
+    <div class="chips" role="group" aria-label="Show">
+      <button type="button" data-filter="attention" class="chip">Needs attention <b id="n-attention">0</b></button>
+      <button type="button" data-filter="waiting" class="chip">Waiting on the city <b id="n-waiting">0</b></button>
+      <button type="button" data-filter="week" class="chip">Due in 7 days <b id="n-week">0</b></button>
+      <button type="button" data-filter="ready" class="chip">Ready to invoice <b id="n-ready">0</b></button>
+      <button type="button" data-filter="open" class="chip" aria-pressed="true">All open <b id="n-open">0</b></button>
+      <button type="button" data-filter="closed" class="chip">Closed <b id="n-closed">0</b></button>
+    </div>
+    <input type="search" id="search" placeholder="Search by job number, name, customer, city or tech" aria-label="Search jobs">
+    <table class="board">
+      <thead><tr><th scope="col">Job</th><th scope="col">City</th><th scope="col">Permit</th><th scope="col">Inspections</th><th scope="col">Next step</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="empty" id="board-empty" hidden></p>
+  </section>
+
+  <!-- Week -->
+  <section id="view-week" class="view" hidden>
+    <h1>The next two weeks</h1>
+    <p class="hint">Inspections, applications due, permits about to expire and anything late, across every job and city.</p>
+    <div id="week-list"></div>
+  </section>
+
+  <!-- Report -->
+  <section id="view-report" class="view" hidden>
+    <div class="board-head"><h1>Office report</h1><button class="btn" type="button" id="print">Print</button></div>
+    <div id="report-body"></div>
+  </section>
+
+  <!-- Cities -->
+  <section id="view-cities" class="view" hidden>
+    <h1>Cities</h1>
+    <p class="hint">Keep each city's permit portal and phone number in one place. Redtape links to the portal; it never stores portal logins.</p>
+    <form id="city-form" class="card city-form">
+      <label>City <input type="text" id="city-name" maxlength="60" required></label>
+      <label>Permit portal <input type="url" id="city-portal" placeholder="https://"></label>
+      <label>Phone <input type="text" id="city-phone" maxlength="40"></label>
+      <label class="wide">Notes <span class="hint">such as fees, who to call, how long permits take</span><textarea id="city-notes" rows="2"></textarea></label>
+      <div class="wide row"><button class="btn primary" type="submit" id="city-save">Add city</button><button class="btn" type="button" id="city-cancel" hidden>Cancel</button><span class="error" id="city-error" role="alert"></span></div>
+    </form>
+    <ul class="cities" id="city-list"></ul>
+  </section>
+
+  <!-- Settings -->
+  <section id="view-settings" class="view" hidden>
+    <h1>Settings</h1>
+    <form id="settings-form" class="card settings">
+      <h2>Your company</h2>
+      <label>Company name <input type="text" id="s-company" maxlength="80"></label>
+      <label>Time zone <select id="s-tz"></select></label>
+      <h2>When to warn</h2>
+      <label>Permit applications, this many days before they're due <input type="number" id="s-apply" min="0" max="60"></label>
+      <label>Permits, this many days before they expire <input type="number" id="s-expiry" min="1" max="120"></label>
+      <label>Waiting on the city, after this many days <input type="number" id="s-waiting" min="1" max="120"></label>
+      <h2>The daily list</h2>
+      <p class="hint">Each morning, Redtape can post what's late, due and booked to a Slack, Microsoft Teams or Discord channel. Make an incoming webhook in that app and paste its address here.</p>
+      <label>Webhook address <input type="password" id="s-webhook" autocomplete="off" placeholder="https://hooks.slack.com/services/..."><span class="hint" id="s-webhook-state"></span></label>
+      <label>Send at <input type="time" id="s-time"></label>
+      <fieldset class="days"><legend>On</legend><span id="s-days"></span></fieldset>
+      <div class="row"><button class="btn primary" type="submit">Save settings</button><button class="btn" type="button" id="test-list">Send a test list now</button></div>
+      <p class="msg" id="settings-msg" role="status"></p>
+    </form>
+    <div class="card settings">
+      <h2>Inspection calendar</h2>
+      <p class="hint">Subscribe to this link in Google Calendar, Apple Calendar or Outlook, and booked inspections show up on everyone's phone. Anyone with the link can see them, so share it only with your team.</p>
+      <div class="row"><input type="text" id="cal-url" readonly aria-label="Calendar link"><button class="btn" type="button" id="cal-copy">Copy</button></div>
+      <p><button class="btn small" type="button" id="cal-new">Make a new link</button> <span class="hint">The old link stops working.</span></p>
+    </div>
+    <div class="card settings">
+      <h2>Your data</h2>
+      <p><a class="btn" id="export" href="../api/export.csv">Download all jobs (CSV)</a></p>
+      <p><button class="btn" type="button" id="sign-out">Sign out</button></p>
+    </div>
+  </section>
+</main>
+</div>
+
+<!-- One job -->
+<dialog id="job" aria-labelledby="job-title">
+  <form method="dialog" class="job-head">
+    <h2 id="job-title">Job</h2>
+    <button class="btn small" value="close" aria-label="Close">Close</button>
+  </form>
+  <div class="job-body">
+    <p class="next" id="job-next"></p>
+    <form id="job-form" class="grid">
+      <label>Job number <input type="text" id="j-number" maxlength="20"></label>
+      <label class="span2">Name <input type="text" id="j-name" maxlength="120" required placeholder="Customer and work, such as Garcia furnace swap"></label>
+      <label>Customer <input type="text" id="j-customer" maxlength="120"></label>
+      <label class="span2">Address <input type="text" id="j-address" maxlength="200"></label>
+      <label>City <input type="text" id="j-city" maxlength="60" list="city-names"></label>
+      <label>Tech <input type="text" id="j-tech" maxlength="60" list="tech-names"></label>
+      <p class="portal span2" id="j-portal"></p>
+      <label class="span3">Notes <textarea id="j-notes" rows="2"></textarea></label>
+      <div class="span3 row"><button class="btn primary" type="submit" id="j-save">Save job</button><span class="error" id="job-error" role="alert"></span></div>
+    </form>
+    <datalist id="city-names"></datalist>
+    <datalist id="tech-names"></datalist>
+    <datalist id="insp-kinds"><option value="Rough-in"><option value="Final"><option value="Duct test"><option value="Gas test"><option value="Electrical"><option value="Re-inspection"></datalist>
+
+    <div id="job-more">
+      <h3>Permits</h3>
+      <div id="permits"></div>
+      <button class="btn small" type="button" id="add-permit">Add a permit</button>
+      <h3>Inspections</h3>
+      <div id="inspections"></div>
+      <button class="btn small" type="button" id="add-inspection">Add an inspection</button>
+      <h3>Files</h3>
+      <ul class="files" id="files"></ul>
+      <label class="upload">Attach permits, photos or reports <input type="file" id="file-input" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx,.xls,.xlsx,.txt,.csv"></label>
+      <p class="error" id="file-error" role="alert"></p>
+      <div class="job-actions">
+        <button class="btn" type="button" id="close-job">Close the job</button>
+        <button class="btn danger" type="button" id="delete-job">Delete the job</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="../shared/rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
